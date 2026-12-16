@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iponna · Budget tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121110;
+    --screen:#181613;
+    --screen-top:#1B1815;
+    --card:#201C18;
+    --raised:#29241E;
+    --raised-2:#332B22;
+    --hairline:rgba(239,233,222,.08);
+    --hairline-strong:rgba(239,233,222,.14);
+    --text:#EFE9DE;
+    --secondary:#A9A196;
+    --muted:#8A8277;
+    --accent:#E3A557;
+    --accent-ink:#241708;
+    --positive:#9CC7A5;
+    --negative:#D98A80;
+    --bar:#4C453B;
+    --font-ui:'DM Sans', system-ui, sans-serif;
+    --font-mono:'JetBrains Mono', ui-monospace, monospace;
+    --ease:cubic-bezier(.22,1,.36,1);
+    --r-sm:8px; --r-md:10px; --r-lg:16px; --r-xl:20px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    font-family:var(--font-ui); font-size:15px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  svg{display:block}
+  button{font:inherit; color:inherit; cursor:pointer}
+  ::selection{background:rgba(227,165,87,.3)}
+
+  .icon{width:18px; height:18px; flex:none}
+
+  /* ---------- page ---------- */
+  .page-head{
+    max-width:1520px; margin:0 auto; padding:48px 32px 40px;
+    display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:24px;
+  }
+  .brand{display:flex; align-items:center; gap:12px}
+  .brand-mark{width:28px; height:28px; color:var(--accent)}
+  .brand-mark svg{width:28px; height:28px}
+  .brand h1{font-size:20px; font-weight:500; letter-spacing:0; margin:0; line-height:1}
+  .page-head p{margin:6px 0 0; color:var(--secondary); font-size:14px; max-width:56ch}
+  .page-meta{font-family:var(--font-mono); font-size:12px; color:var(--muted); white-space:nowrap}
+
+  .screens{
+    max-width:1520px; margin:0 auto; padding:0 32px 80px;
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+    justify-items:center; gap:48px 32px;
+  }
+  .device{display:flex; flex-direction:column; align-items:center; gap:16px; margin:0; width:100%; max-width:360px}
+  .device figcaption{display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:11px; color:var(--muted)}
+  .device figcaption b{font-family:var(--font-ui); font-size:12px; font-weight:500; color:var(--secondary)}
+  .dot{width:4px; height:4px; border-radius:50%; background:var(--accent); flex:none}
+
+  /* ---------- phone ---------- */
+  .phone{
+    width:100%; padding:8px; border-radius:32px;
+    background:var(--screen-top); border:1px solid var(--hairline-strong);
+    box-shadow:0 30px 60px -40px rgba(0,0,0,.9);
+  }
+  .screen{
+    position:relative; height:760px; display:flex; flex-direction:column; overflow:hidden;
+    border-radius:24px; border:1px solid var(--hairline);
+    background:linear-gradient(180deg, var(--screen-top) 0%, var(--screen) 55%);
+  }
+  .statusbar{
+    height:44px; flex:none; display:flex; align-items:center; justify-content:space-between;
+    padding:8px 20px 0; font-family:var(--font-mono); font-size:12px; color:var(--secondary);
+  }
+  .statusbar .sys{display:flex; align-items:center; gap:6px; color:var(--muted)}
+  .screen-body{
+    flex:1; min-height:0; display:flex; flex-direction:column; gap:20px;
+    padding:8px 20px 0; overflow-y:auto; scrollbar-width:none;
+  }
+  .screen-body::-webkit-scrollbar{display:none}
+  .tabbar{
+    flex:none; display:grid; grid-template-columns:repeat(4,1fr); align-items:center;
+    height:64px; padding:8px 8px 12px; border-top:1px solid var(--hairline);
+  }
+  .tab{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    min-height:44px; background:none; border:0; border-radius:var(--r-sm);
+    color:var(--muted); font-family:var(--font-ui); font-size:11px; font-weight:500;
+    transition:color .15s var(--ease);
+  }
+  .tab .icon{width:18px; height:18px}
+  .tab::after{content:""; width:4px; height:4px; border-radius:50%; background:transparent}
+  .tab:hover{color:var(--secondary)}
+  .tab[aria-current="page"]{color:var(--text)}
+  .tab[aria-current="page"]::after{background:var(--accent)}
+
+  /* ---------- app pieces ---------- */
+  .row{display:flex; align-items:center; gap:12px}
+  .between{justify-content:space-between}
+  .stack{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .grow{flex:1; min-width:0}
+  .meta{font-family:var(--font-mono); font-size:11px; color:var(--muted)}
+  .meta--sm{font-size:10px}
+  .h2{font-size:22px; font-weight:500; letter-spacing:0; margin:0; line-height:1.2}
+  .h3{font-size:14px; font-weight:500; margin:0; color:var(--text)}
+  .amount{font-family:var(--font-mono); font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:0}
+  .card{background:var(--card); border:1px solid var(--hairline); border-radius:var(--r-lg); padding:20px}
+  .icon-btn{
+    width:40px; height:40px; flex:none; display:grid; place-items:center;
+    border-radius:var(--r-md); background:transparent; border:1px solid var(--hairline);
+    color:var(--muted); transition:background .15s var(--ease), color .15s var(--ease);
+  }
+  .icon-btn:hover{background:var(--raised); color:var(--secondary)}
+  .icon-btn:active{transform:scale(.97)}
+  .iconbox{
+    width:32px; height:32px; flex:none; display:grid; place-items:center;
+    border-radius:var(--r-sm); background:var(--raised); color:var(--muted);
+  }
+  .iconbox .icon{width:16px; height:16px}
+
+  .section-head{display:flex; align-items:center; gap:12px; margin-bottom:4px}
+  .section-head::after{content:""; flex:1; height:1px; background:var(--hairline)}
+  .section-head .link{
+    order:2; background:none; border:0; padding:0; color:var(--secondary);
+    font-size:12px; font-weight:500;
+  }
+  .section-head .link:hover{color:var(--text)}
+
+  .list{display:flex; flex-direction:column}
+  .list > * + *{border-top:1px solid var(--hairline)}
+  .item{display:flex; align-items:center; gap:12px; padding:12px 0; min-height:52px}
+  .item .name{font-size:14px; font-weight:500; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .item .sub{font-family:var(--font-mono); font-size:11px; color:var(--muted)}
+  .item .val{font-family:var(--font-mono); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .val--in{color:var(--positive)}
+
+  .track{height:4px; border-radius:2px; background:var(--raised); overflow:hidden}
+  .fill{height:100%; border-radius:2px; background:var(--secondary)}
+  .fill--accent{background:var(--accent)}
+
+  /* home */
+  .balance{padding:20px}
+  .balance .amount{font-size:30px; line-height:1.1; display:block; margin:6px 0 4px}
+  .delta{font-family:var(--font-mono); font-size:11px; color:var(--positive); margin:0 0 16px}
+  .balance-stats{display:flex; gap:16px; font-family:var(--font-mono); font-size:10px; color:var(--muted)}
+  .balance-stats b{display:block; color:var(--secondary); font-size:12px; font-weight:500; margin-top:2px}
+  .quick{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .quick-btn{
+    display:flex; flex-direction:column; align-items:center; gap:8px; padding:0;
+    border:0; background:none; font-family:var(--font-ui); font-size:11px; font-weight:500; color:var(--muted);
+  }
+  .quick-ico{
+    width:44px; height:44px; display:grid; place-items:center; border-radius:var(--r-md);
+    background:var(--raised); border:1px solid var(--hairline); color:var(--secondary);
+    transition:background .15s var(--ease), color .15s var(--ease);
+  }
+  .quick-btn:hover .quick-ico{background:var(--raised-2); color:var(--text)}
+  .quick-btn:active .quick-ico{transform:scale(.97)}
+  .quick-ico--primary{background:var(--accent); border-color:transparent; color:var(--accent-ink)}
+  .quick-btn:hover .quick-ico--primary{background:var(--accent); color:var(--accent-ink)}
+  .quick-ico .icon{width:18px; height:18px}
+
+  .spend-figure{display:flex; align-items:baseline; gap:8px; margin:8px 0 12px}
+  .spend-figure .amount{font-size:24px}
+  .spend-foot{display:flex; justify-content:space-between; margin-top:8px}
+
+  /* budgets */
+  .month-btn{
+    display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 10px;
+    background:transparent; border:1px solid var(--hairline); border-radius:var(--r-sm);
+    font-family:var(--font-mono); font-size:12px; color:var(--secondary);
+    transition:background .15s var(--ease);
+  }
+  .month-btn:hover{background:var(--raised)}
+  .month-btn .icon{width:14px; height:14px; color:var(--muted)}
+  .cat{display:flex; flex-direction:column; gap:8px}
+  .cat-top{display:flex; align-items:center; gap:12px}
+  .cat-name{font-size:13px; font-weight:500}
+  .cat-pct{font-family:var(--font-mono); font-size:11px; color:var(--secondary)}
+  .budget-overall .amount{font-size:24px}
+  .tip{display:flex; gap:12px; align-items:flex-start}
+  .tip p{margin:2px 0 0; font-size:12px; line-height:1.45; color:var(--secondary)}
+
+  /* insights */
+  .segmented{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:3px;
+    background:var(--screen-top); border:1px solid var(--hairline); border-radius:var(--r-md);
+    font-family:var(--font-mono); font-size:11px;
+  }
+  .segmented button{
+    border:1px solid transparent; background:none; color:var(--muted);
+    padding:7px 0; border-radius:6px; font-weight:400;
+    transition:background .15s var(--ease), color .15s var(--ease);
+  }
+  .segmented button:hover{color:var(--secondary)}
+  .segmented button[aria-pressed="true"]{background:var(--raised); border-color:var(--hairline); color:var(--text)}
+  .chart{
+    position:relative; height:104px; display:flex; align-items:flex-end; gap:8px;
+    padding-top:16px; border-bottom:1px solid var(--hairline);
+  }
+  .chart::before{
+    content:""; position:absolute; inset:16px 0 0; pointer-events:none;
+    background:linear-gradient(var(--hairline) 1px, transparent 1px);
+    background-size:100% 33.33%;
+  }
+  .bar{
+    position:relative; flex:1; max-width:16px; height:var(--h);
+    background:var(--bar); border-radius:2px 2px 0 0;
+    transition:background .15s var(--ease);
+  }
+  .bar:hover{background:var(--secondary)}
+  .bar--today{background:var(--accent)}
+  .bar--today:hover{background:var(--accent)}
+  .chart-labels{display:flex; gap:8px; margin-top:8px}
+  .chart-labels span{flex:1; text-align:center; font-family:var(--font-mono); font-size:10px; color:var(--muted)}
+  .chart-labels span.today{color:var(--text)}
+  .stackbar{display:flex; gap:2px; height:8px; margin:12px 0 16px; border-radius:2px; overflow:hidden}
+  .stackbar span{display:block; height:100%}
+  .legend{display:flex; flex-direction:column; gap:10px}
+  .legend-row{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--secondary)}
+  .legend-dot{width:6px; height:6px; border-radius:2px; flex:none}
+  .legend-row .val{margin-left:auto; font-family:var(--font-mono); font-size:11px; color:var(--muted)}
+
+  /* add expense */
+  .sheet-head{display:flex; align-items:center; justify-content:space-between}
+  .amount-display{text-align:center; padding:8px 0 4px}
+  .amount-display .amount{font-size:40px; line-height:1.1; display:block; margin-top:4px}
+  .amount-display p{margin:6px 0 0; font-family:var(--font-mono); font-size:11px; color:var(--muted)}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; flex:none; height:36px; padding:0 12px;
+    border-radius:var(--r-sm); border:1px solid var(--hairline); background:transparent;
+    font-family:var(--font-ui); font-size:12px; font-weight:500; color:var(--muted);
+    transition:background .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
+  }
+  .chip .icon{width:14px; height:14px}
+  .chip:hover{background:var(--raised); color:var(--secondary)}
+  .chip.is-on{background:var(--raised); border-color:var(--hairline-strong); color:var(--text)}
+  .field{display:flex; align-items:center; gap:12px; min-height:44px}
+  .field + .field{border-top:1px solid var(--hairline)}
+  .field .icon{color:var(--muted)}
+  .field input{
+    width:100%; background:none; border:0; outline:0; padding:0;
+    color:var(--text); font-family:var(--font-ui); font-size:13px; font-weight:400;
+  }
+  .field input::placeholder{color:var(--muted)}
+  .field .value{font-family:var(--font-mono); font-size:12px; color:var(--secondary)}
+  .field .chev{width:14px; height:14px; color:var(--muted); flex:none}
+  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:4px}
+  .key{
+    height:44px; border-radius:var(--r-sm); border:0; background:transparent;
+    display:grid; place-items:center; color:var(--text);
+    font-family:var(--font-mono); font-size:18px;
+    transition:background .15s var(--ease), transform .1s var(--ease);
+  }
+  .key:hover{background:var(--raised)}
+  .key:active{transform:scale(.97); background:var(--raised-2)}
+  .key .icon{width:18px; height:18px; color:var(--secondary)}
+  .cta{
+    width:100%; height:48px; border:0; border-radius:var(--r-md);
+    background:var(--accent); color:var(--accent-ink);
+    font-family:var(--font-ui); font-size:14px; font-weight:500;
+    transition:filter .15s var(--ease), transform .1s var(--ease);
+  }
+  .cta:hover{filter:brightness(1.05)}
+  .cta:active{transform:scale(.99)}
+  .home-indicator{width:112px; height:4px; border-radius:2px; background:var(--raised-2); margin:8px auto 0}
+
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition:none !important; animation:none !important}
+  }
+  @media (max-width: 640px){
+    .page-head{padding:32px 20px 28px}
+    .screens{padding:0 20px 64px; gap:40px}
+    .screen{height:720px}
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16h8"/><path d="M7 11h12"/><path d="M7 6h3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M16 17H7V8"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H8a4 4 0 0 0-4 4v1"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h12a4 4 0 0 0 4-4v-1"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M2 3h2l2.6 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H5"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="13" rx="2"/><path d="M4 11h16M8 18v2M16 18v2"/><circle cx="8" cy="15" r=".6"/><circle cx="16" cy="15" r=".6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+  <symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/></symbol>
+  <symbol id="i-fun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/><path d="M9 15c1.8 1.4 4.2 1.4 6 0"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 6 6 4-4 8 8"/><path d="M15 17h6v-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6M12 9l6 6"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1.2 2h4.6c.2-.8.6-1.5 1.2-2A6 6 0 0 0 12 3Z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M12 4v16M8 20h8"/></symbol>
+</svg>
+
+<header class="page-head">
+  <div>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.5"/>
+          <path d="M12 16.5v-5"/>
+          <path d="M12 12.5c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4Z"/>
+          <path d="M12 10.5c0-2.5 1.5-4 4-4 0 2.5-1.5 4-4 4Z"/>
+        </svg>
+      </span>
+      <h1>Iponna</h1>
+    </div>
+    <p>A budget tracker for saving a little at a time. Named after <em>ipon</em>.</p>
+  </div>
+  <span class="page-meta">Four screens · Dec 2026</span>
+</header>
+
+<main class="screens">
+
+  <!-- ============ HOME ============ -->
+  <figure class="device">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sys" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 4a9 9 0 0 1 12 0"/><path d="M4 6.5a5.5 5.5 0 0 1 7 0"/><circle cx="7.5" cy="9.2" r="0.9" fill="currentColor" stroke="none"/></svg>
+            <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.5" y="0.5" width="19" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="7" rx="1.6" fill="currentColor"/><path d="M21.5 3.5v4a2 2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-body">
+          <div class="row between">
+            <div class="stack">
+              <h2 class="h2">December</h2>
+              <span class="meta">Wednesday, Dec 9</span>
+            </div>
+            <button class="icon-btn" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg></button>
+          </div>
+
+          <section class="card balance" aria-label="Total balance">
+            <span class="meta">Total balance</span>
+            <b class="amount">₱48,250</b>
+            <p class="delta">+12% vs November</p>
+            <div class="balance-stats">
+              <span>Income<b>₱32,000</b></span>
+              <span>Spent<b>₱12,340</b></span>
+              <span>Saved<b>₱5,200</b></span>
+            </div>
+          </section>
+
+          <nav class="quick" aria-label="Quick actions">
+            <button class="quick-btn">
+              <span class="quick-ico quick-ico--primary"><svg class="icon"><use href="#i-plus"/></svg></span>
+              Expense
+            </button>
+            <button class="quick-btn">
+              <span class="quick-ico"><svg class="icon"><use href="#i-in"/></svg></span>
+              Income
+            </button>
+            <button class="quick-btn">
+              <span class="quick-ico"><svg class="icon"><use href="#i-swap"/></svg></span>
+              Transfer
+            </button>
+            <button class="quick-btn">
+              <span class="quick-ico"><svg class="icon"><use href="#i-target"/></svg></span>
+              Goals
+            </button>
+          </nav>
+
+          <section class="card" aria-label="This month's spending">
+            <div class="row between">
+              <h3 class="h3">This month</h3>
+              <span class="meta">62%</span>
+            </div>
+            <div class="spend-figure">
+              <b class="amount">₱12,340</b>
+              <span class="meta">of ₱20,000</span>
+            </div>
+            <div class="track" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="62 percent of monthly budget used"><div class="fill fill--accent" style="width:62%"></div></div>
+            <div class="spend-foot">
+              <span class="meta">₱7,660 left</span>
+              <span class="meta">22 days to go</span>
+            </div>
+          </section>
+
+          <section aria-label="Recent transactions">
+            <div class="section-head">
+              <h3 class="h3">Recent</h3>
+              <button class="link">See all</button>
+            </div>
+            <div class="list">
+              <div class="item">
+                <span class="iconbox"><svg class="icon"><use href="#i-cart"/></svg></span>
+                <span class="grow stack"><span class="name">SM Supermarket</span><span class="sub">Groceries · Today</span></span>
+                <span class="val">−₱1,240</span>
+              </div>
+              <div class="item">
+                <span class="iconbox"><svg class="icon"><use href="#i-bus"/></svg></span>
+                <span class="grow stack"><span class="name">Grab</span><span class="sub">Transport · Today</span></span>
+                <span class="val">−₱185</span>
+              </div>
+              <div class="item">
+                <span class="iconbox"><svg class="icon"><use href="#i-bolt"/></svg></span>
+                <span class="grow stack"><span class="name">Meralco</span><span class="sub">Bills · Yesterday</span></span>
+                <span class="val">−₱2,150</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <nav class="tabbar" aria-label="Main navigation">
+          <button class="tab" aria-current="page"><svg class="icon"><use href="#i-home"/></svg>Home</button>
+          <button class="tab"><svg class="icon"><use href="#i-wallet"/></svg>Budgets</button>
+          <button class="tab"><svg class="icon"><use href="#i-chart"/></svg>Insights</button>
+          <button class="tab"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
+        </nav>
+      </div>
+    </div>
+    <figcaption><span class="dot"></span><b>Home</b> · balance at a glance</figcaption>
+  </figure>
+
+  <!-- ============ BUDGETS ============ -->
+  <figure class="device">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sys" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 4a9 9 0 0 1 12 0"/><path d="M4 6.5a5.5 5.5 0 0 1 7 0"/><circle cx="7.5" cy="9.2" r="0.9" fill="currentColor" stroke="none"/></svg>
+            <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.5" y="0.5" width="19" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="7" rx="1.6" fill="currentColor"/><path d="M21.5 3.5v4a2 2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-body">
+          <div class="row between">
+            <h2 class="h2">Budgets</h2>
+            <button class="month-btn">December <svg class="icon"><use href="#i-chev"/></svg></button>
+          </div>
+
+          <section class="card budget-overall" aria-label="December budget">
+            <div class="row between">
+              <span class="meta">December budget</span>
+              <span class="meta">62% used</span>
+            </div>
+            <div class="spend-figure">
+              <b class="amount">₱12,340</b>
+              <span class="meta">of ₱20,000</span>
+            </div>
+            <div class="track" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="62 percent of monthly budget used"><div class="fill fill--accent" style="width:62%"></div></div>
+            <div class="spend-foot">
+              <span class="meta">₱7,660 left</span>
+              <span class="meta">22 days to go</span>
+            </div>
+          </section>
+
+          <div class="section-head">
+            <h3 class="h3">Categories</h3>
+            <span class="meta">5 active</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="cat">
+              <div class="cat-top">
+                <span class="iconbox"><svg class="icon"><use href="#i-cart"/></svg></span>
+                <span class="grow stack">
+                  <span class="row between"><span class="cat-name">Groceries</span><span class="cat-pct">84%</span></span>
+                  <span class="sub meta">₱4,200 of ₱5,000</span>
+                </span>
+              </div>
+              <div class="track"><div class="fill fill--accent" style="width:84%"></div></div>
+            </div>
+            <div class="cat">
+              <div class="cat-top">
+                <span class="iconbox"><svg class="icon"><use href="#i-bus"/></svg></span>
+                <span class="grow stack">
+                  <span class="row between"><span class="cat-name">Transport</span><span class="cat-pct">62%</span></span>
+                  <span class="sub meta">₱1,850 of ₱3,000</span>
+                </span>
+              </div>
+              <div class="track"><div class="fill" style="width:62%"></div></div>
+            </div>
+            <div class="cat">
+              <div class="cat-top">
+                <span class="iconbox"><svg class="icon"><use href="#i-bolt"/></svg></span>
+                <span class="grow stack">
+                  <span class="row between"><span class="cat-name">Bills</span><span class="cat-pct">70%</span></span>
+                  <span class="sub meta">₱3,150 of ₱4,500</span>
+                </span>
+              </div>
+              <div class="track"><div class="fill" style="width:70%"></div></div>
+            </div>
+            <div class="cat">
+              <div class="cat-top">
+                <span class="iconbox"><svg class="icon"><use href="#i-coffee"/></svg></span>
+                <span class="grow stack">
+                  <span class="row between"><span class="cat-name">Dining</span><span class="cat-pct">76%</span></span>
+                  <span class="sub meta">₱1,900 of ₱2,500</span>
+                </span>
+              </div>
+              <div class="track"><div class="fill" style="width:76%"></div></div>
+            </div>
+            <div class="cat">
+              <div class="cat-top">
+                <span class="iconbox"><svg class="icon"><use href="#i-fun"/></svg></span>
+                <span class="grow stack">
+                  <span class="row between"><span class="cat-name">Fun</span><span class="cat-pct">62%</span></span>
+                  <span class="sub meta">₱1,240 of ₱2,000</span>
+                </span>
+              </div>
+              <div class="track"><div class="fill" style="width:62%"></div></div>
+            </div>
+          </div>
+
+          <aside class="card tip">
+            <span class="iconbox" aria-hidden="true"><svg class="icon"><use href="#i-bulb"/></svg></span>
+            <div>
+              <h3 class="h3">On pace</h3>
+              <p>At this rate you'll finish December with about ₱2,400 to spare.</p>
+            </div>
+          </aside>
+        </div>
+
+        <nav class="tabbar" aria-label="Main navigation">
+          <button class="tab"><svg class="icon"><use href="#i-home"/></svg>Home</button>
+          <button class="tab" aria-current="page"><svg class="icon"><use href="#i-wallet"/></svg>Budgets</button>
+          <button class="tab"><svg class="icon"><use href="#i-chart"/></svg>Insights</button>
+          <button class="tab"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
+        </nav>
+      </div>
+    </div>
+    <figcaption><span class="dot"></span><b>Budgets</b> · where the money goes</figcaption>
+  </figure>
+
+  <!-- ============ INSIGHTS ============ -->
+  <figure class="device">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sys" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 4a9 9 0 0 1 12 0"/><path d="M4 6.5a5.5 5.5 0 0 1 7 0"/><circle cx="7.5" cy="9.2" r="0.9" fill="currentColor" stroke="none"/></svg>
+            <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.5" y="0.5" width="19" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="7" rx="1.6" fill="currentColor"/><path d="M21.5 3.5v4a2 2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-body">
+          <div class="row between">
+            <h2 class="h2">Insights</h2>
+            <button class="icon-btn" aria-label="More options"><svg class="icon"><use href="#i-more"/></svg></button>
+          </div>
+
+          <div class="segmented" data-seg role="group" aria-label="Time range">
+            <button aria-pressed="false">Week</button>
+            <button aria-pressed="true">Month</button>
+            <button aria-pressed="false">Year</button>
+          </div>
+
+          <section class="card" aria-label="Spending summary">
+            <span class="meta">Spent in December</span>
+            <div class="spend-figure" style="margin-bottom:4px">
+              <b class="amount" style="font-size:28px">₱12,340</b>
+            </div>
+            <div class="row" style="gap:12px">
+              <span class="meta">8% less than November</span>
+              <span class="meta">·</span>
+              <span class="meta">₱561 a day</span>
+            </div>
+          </section>
+
+          <section class="card" aria-label="Daily spending this week">
+            <div class="row between" style="margin-bottom:4px">
+              <h3 class="h3">Daily spending</h3>
+              <span class="meta">This week</span>
+            </div>
+            <div class="chart" role="img" aria-label="Spending by day: Monday 420, Tuesday 610, Wednesday 820, Thursday 380, Friday 740, Saturday 960, Sunday 290 pesos">
+              <div class="bar" style="--h:44%"></div>
+              <div class="bar" style="--h:64%"></div>
+              <div class="bar bar--today" style="--h:86%"></div>
+              <div class="bar" style="--h:40%"></div>
+              <div class="bar" style="--h:78%"></div>
+              <div class="bar" style="--h:100%"></div>
+              <div class="bar" style="--h:31%"></div>
+            </div>
+            <div class="chart-labels" aria-hidden="true">
+              <span>M</span><span>T</span><span class="today">W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+            </div>
+          </section>
+
+          <section class="card" aria-label="Spending by category">
+            <div class="row between">
+              <h3 class="h3">By category</h3>
+              <span class="meta">December</span>
+            </div>
+            <div class="stackbar" aria-hidden="true">
+              <span style="width:34%;background:var(--accent)"></span>
+              <span style="width:26%;background:#6E6558"></span>
+              <span style="width:15%;background:#574F44"></span>
+              <span style="width:15%;background:#443D35"></span>
+              <span style="width:10%;background:#332E28"></span>
+            </div>
+            <div class="legend">
+              <div class="legend-row"><span class="legend-dot" style="background:var(--accent)"></span>Groceries <span class="val">₱4,200 · 34%</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#6E6558"></span>Bills <span class="val">₱3,150 · 26%</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#574F44"></span>Dining <span class="val">₱1,900 · 15%</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#443D35"></span>Transport <span class="val">₱1,850 · 15%</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#332E28"></span>Fun <span class="val">₱1,240 · 10%</span></div>
+            </div>
+          </section>
+        </div>
+
+        <nav class="tabbar" aria-label="Main navigation">
+          <button class="tab"><svg class="icon"><use href="#i-home"/></svg>Home</button>
+          <button class="tab"><svg class="icon"><use href="#i-wallet"/></svg>Budgets</button>
+          <button class="tab" aria-current="page"><svg class="icon"><use href="#i-chart"/></svg>Insights</button>
+          <button class="tab"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
+        </nav>
+      </div>
+    </div>
+    <figcaption><span class="dot"></span><b>Insights</b> · spending patterns</figcaption>
+  </figure>
+
+  <!-- ============ ADD EXPENSE ============ -->
+  <figure class="device">
+    <div class="phone">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="sys" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 4a9 9 0 0 1 12 0"/><path d="M4 6.5a5.5 5.5 0 0 1 7 0"/><circle cx="7.5" cy="9.2" r="0.9" fill="currentColor" stroke="none"/></svg>
+            <svg width="23" height="11" viewBox="0 0 23 11" fill="none"><rect x="0.5" y="0.5" width="19" height="10" rx="3" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="7" rx="1.6" fill="currentColor"/><path d="M21.5 3.5v4a2 2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+
+        <div class="screen-body" style="gap:12px">
+          <div class="sheet-head">
+            <button class="icon-btn" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+            <span class="h3">Add expense</span>
+            <span style="width:40px" aria-hidden="true"></span>
+          </div>
+
+          <div class="amount-display">
+            <span class="meta">Amount</span>
+            <b class="amount" data-amount aria-live="polite">₱0</b>
+            <p>Dining budget · ₱600 left</p>
+          </div>
+
+          <div class="chips" data-chips role="group" aria-label="Category">
+            <button class="chip is-on"><svg class="icon"><use href="#i-coffee"/></svg>Food</button>
+            <button class="chip"><svg class="icon"><use href="#i-cart"/></svg>Groceries</button>
+            <button class="chip"><svg class="icon"><use href="#i-bus"/></svg>Transport</button>
+            <button class="chip"><svg class="icon"><use href="#i-bolt"/></svg>Bills</button>
+            <button class="chip"><svg class="icon"><use href="#i-fun"/></svg>Fun</button>
+            <button class="chip"><svg class="icon"><use href="#i-more"/></svg>Other</button>
+          </div>
+
+          <div>
+            <div class="field">
+              <svg class="icon"><use href="#i-note"/></svg>
+              <input type="text" placeholder="Note" value="Coffee with friends" aria-label="Note">
+            </div>
+            <div class="field">
+              <svg class="icon"><use href="#i-cal"/></svg>
+              <span class="grow value">Today · Dec 9</span>
+              <svg class="icon chev"><use href="#i-chev"/></svg>
+            </div>
+            <div class="field">
+              <svg class="icon"><use href="#i-card"/></svg>
+              <span class="grow value">GCash · ₱8,250</span>
+              <svg class="icon chev"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+
+          <div class="keypad" data-keypad aria-label="Number pad">
+            <button class="key" data-key="1">1</button>
+            <button class="key" data-key="2">2</button>
+            <button class="key" data-key="3">3</button>
+            <button class="key" data-key="4">4</button>
+            <button class="key" data-key="5">5</button>
+            <button class="key" data-key="6">6</button>
+            <button class="key" data-key="7">7</button>
+            <button class="key" data-key="8">8</button>
+            <button class="key" data-key="9">9</button>
+            <button class="key" data-key=".">.</button>
+            <button class="key" data-key="0">0</button>
+            <button class="key" data-key="del" aria-label="Delete last digit"><svg class="icon"><use href="#i-del"/></svg></button>
+          </div>
+
+          <button class="cta">Save expense</button>
+          <div class="home-indicator" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="dot"></span><b>Add expense</b> · three taps, done</figcaption>
+  </figure>
+
+</main>
+
+<script>
+  // keypad → amount display
+  document.querySelectorAll('[data-keypad]').forEach((pad) => {
+    const out = pad.closest('.phone').querySelector('[data-amount]');
+    let value = '';
+    const fmt = (v) => {
+      if (!v) return '0';
+      const [int, dec] = v.split('.');
+      const n = Number(int || 0).toLocaleString('en-PH');
+      return dec === undefined ? n : n + '.' + dec;
+    };
+    pad.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-key]');
+      if (!btn) return;
+      const k = btn.dataset.key;
+      if (k === 'del') value = value.slice(0, -1);
+      else if (k === '.') { if (!value) value = '0.'; else if (!value.includes('.')) value += '.'; }
+      else if (value.includes('.') && value.split('.')[1].length >= 2) return;
+      else if (value.replace('.', '').length >= 7) return;
+      else value += k;
+      out.textContent = '₱' + fmt(value);
+    });
+  });
+
+  // category chips
+  document.querySelectorAll('[data-chips]').forEach((group) => {
+    group.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      group.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', c === chip));
+    });
+  });
+
+  // segmented control
+  document.querySelectorAll('[data-seg]').forEach((seg) => {
+    seg.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+</script>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</body>
+</html>

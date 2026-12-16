@@ -74,7 +74,10 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Contributing
 
-Contributions are welcome! Open an issue to report a bug or suggest a feature, or fork the repo and send a pull request. Please keep changes focused and run `flutter test` before opening a PR.
+Contributions are welcome! Open an issue to report a bug or suggest a feature, or fork the repo and send a pull request.
+
+- Never push directly to `main`; create a branch for each change (for example `feat/goal-templates`, `fix/transfer-rounding`, or `chore/readme`).
+- Keep each branch focused on one change, run `flutter test`, and open a pull request into `main`.
 
 ## License
 

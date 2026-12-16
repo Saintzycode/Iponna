@@ -1,6 +1,10 @@
-# Iponna
+<p align="center">
+  <img src="assets/logo.svg" alt="Iponna logo" width="96" height="96">
+</p>
 
-**A private, offline budget tracker for your savings goals.** Named after *ipon*, the Filipino word for saving up.
+<h1 align="center">Iponna</h1>
+
+<p align="center"><strong>A private, offline budget tracker for your savings goals.</strong> Named after <em>ipon</em>, the Filipino word for saving up.</p>
 
 Iponna is a Flutter app that helps you track every peso across your wallets, keep spending inside your monthly and per-category budgets, and watch your savings goals grow, without an account, a cloud, or an internet connection.
 

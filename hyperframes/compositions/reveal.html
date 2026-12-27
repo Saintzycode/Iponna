@@ -1,0 +1,187 @@
+<template id="reveal-template">
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #121110;
+      box-sizing: border-box;
+    }
+    #root * {
+      box-sizing: border-box;
+    }
+    #root .glow {
+      position: absolute;
+      width: 1000px;
+      height: 1000px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e3a55755 0%, transparent 62%);
+      opacity: 0.25;
+    }
+    #root .ring {
+      position: absolute;
+      width: 760px;
+      height: 760px;
+      border-radius: 50%;
+      border: 2px solid #e3a557;
+      opacity: 0;
+    }
+    #root .coin {
+      position: absolute;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 400;
+      font-size: 54px;
+      line-height: 1.2;
+      color: #efe9de;
+      white-space: nowrap;
+      translate: -50% -50%;
+      opacity: 0;
+    }
+    #root .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      opacity: 0;
+    }
+    #root .logo-row svg {
+      display: block;
+      flex: none;
+    }
+    #root .logo-word {
+      font-family: "DM Sans", sans-serif;
+      font-size: 182px;
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 1;
+      color: #efe9de;
+    }
+    #root .tagline {
+      margin-top: 28px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 62px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #e3a557;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="reveal" data-width="1080" data-height="1920" data-duration="3">
+    <div class="glow"></div>
+    <div class="ring"></div>
+    <div class="coin" data-layout-allow-safe-zone data-layout-allow-overlap style="left: 170px; top: 650px">₱250</div>
+    <div class="coin" data-layout-allow-safe-zone data-layout-allow-overlap style="left: 760px; top: 525px">₱1,200</div>
+    <div class="coin" data-layout-allow-safe-zone data-layout-allow-overlap style="left: 820px; top: 1400px">₱89</div>
+    <div class="coin" data-layout-allow-safe-zone data-layout-allow-overlap style="left: 120px; top: 1550px">₱45,000</div>
+    <div class="coin" data-layout-allow-safe-zone data-layout-allow-overlap style="left: 700px; top: 1900px">₱600</div>
+    <div class="coin" data-layout-allow-safe-zone data-layout-allow-overlap style="left: 300px; top: 2000px">₱3,150</div>
+    <div class="logo-row">
+      <svg width="140" height="140" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="#e3a557" stroke-width="1.2" />
+        <path d="M12 16.5v-5" stroke="#e3a557" stroke-width="1.2" stroke-linecap="round" />
+        <path d="M12 12.5c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4Z" stroke="#e3a557" stroke-width="1.2" stroke-linejoin="round" />
+        <path d="M12 10.5c0-2.5 1.5-4 4-4 0 2.5-1.5 4-4 4Z" stroke="#e3a557" stroke-width="1.2" stroke-linejoin="round" />
+      </svg>
+      <span class="logo-word" data-layout-allow-safe-zone>Iponna</span>
+    </div>
+    <div class="tagline">Ipon na!</div>
+  </div>
+  <script>
+    (() => {
+      const FPS = 30;
+      const DUR = 3;
+      const FRAMES = DUR * FPS;
+      const W = 1080;
+      const H = 1920;
+      const clamp01 = (v) => Math.min(1, Math.max(0, v));
+      const interp = (f, ins, outs) => {
+        if (f <= ins[0]) return outs[0];
+        for (let i = 1; i < ins.length; i++) {
+          if (f <= ins[i]) {
+            const t = (f - ins[i - 1]) / (ins[i] - ins[i - 1]);
+            return outs[i - 1] + (outs[i] - outs[i - 1]) * t;
+          }
+        }
+        return outs[outs.length - 1];
+      };
+      const spring = (frame, damping, stiffness, mass = 1) => {
+        const t = Math.max(0, frame) / FPS;
+        const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+        const w0 = Math.sqrt(stiffness / mass);
+        if (zeta < 1) {
+          const w1 = w0 * Math.sqrt(1 - zeta * zeta);
+          return 1 - Math.exp(-zeta * w0 * t) * (Math.sin(w1 * t) * ((zeta * w0) / w1) + Math.cos(w1 * t));
+        }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      };
+      const drive = (tl, target, prop, fn, a = 0, b = FRAMES) => {
+        const va = fn(a);
+        const vb = fn(b);
+        if (Math.abs(vb - va) < 1e-9) {
+          tl.set(target, { [prop]: va }, a / FPS);
+          return;
+        }
+        tl.fromTo(
+          target,
+          { [prop]: va },
+          {
+            [prop]: vb,
+            duration: (b - a) / FPS,
+            immediateRender: a === 0,
+            ease: (p) => (fn(a + p * (b - a)) - va) / (vb - va),
+          },
+          a / FPS,
+        );
+      };
+
+      const tl = gsap.timeline({ paused: true });
+      const pull = (f) => Math.pow(interp(f, [0, 18], [0, 1]), 3);
+      const burst = (f) => spring(f - 1, 18, 110);
+      const logo = (f) => spring(f - 3, 14, 150);
+      const tagline = (f) => interp(f, [26, 40], [0, 1]);
+
+      const glow = document.querySelector(".glow");
+      drive(tl, glow, "scale", (f) => 0.5 + 0.5 * burst(f));
+      drive(tl, glow, "opacity", (f) => interp(burst(f), [0, 1], [0.25, 0.9]));
+
+      const ring = document.querySelector(".ring");
+      drive(tl, ring, "scale", (f) => interp(burst(f), [0, 1], [0.4, 1.4]));
+      // Opacity starts and ends at 0; split where the spring crosses 0.4 and 1.0.
+      const ringOpacity = (f) => interp(burst(f), [0, 0.4, 1], [0, 0.5, 0]);
+      drive(tl, ring, "opacity", ringOpacity, 0, 2);
+      drive(tl, ring, "opacity", ringOpacity, 2, 6);
+      drive(tl, ring, "opacity", ringOpacity, 6, 16);
+
+      const coins = [
+        { left: 170, top: 650 },
+        { left: 760, top: 525 },
+        { left: 820, top: 1400 },
+        { left: 120, top: 1550 },
+        { left: 700, top: 1900 },
+        { left: 300, top: 2000 },
+      ];
+      document.querySelectorAll(".coin").forEach((el, i) => {
+        const c = coins[i];
+        drive(tl, el, "left", (f) => c.left + (W / 2 - c.left) * pull(f));
+        drive(tl, el, "top", (f) => c.top + (H / 2 - c.top) * pull(f));
+        const opacity = (f) => interp(f, [0, 6, 20, 28], [0, 0.3, 0.3, 0]);
+        drive(tl, el, "opacity", opacity, 0, 6);
+        drive(tl, el, "opacity", opacity, 20, 28);
+      });
+
+      const logoRow = document.querySelector(".logo-row");
+      drive(tl, logoRow, "opacity", logo);
+      drive(tl, logoRow, "scale", (f) => interp(logo(f), [0, 1], [0.85, 1]));
+
+      const taglineEl = document.querySelector(".tagline");
+      drive(tl, taglineEl, "opacity", tagline);
+      drive(tl, taglineEl, "y", (f) => (1 - tagline(f)) * 18);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["reveal"] = tl;
+    })();
+  </script>
+</template>

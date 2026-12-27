@@ -1,0 +1,214 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[{"id":"ctaLabel","type":"string","label":"GitHub CTA label","default":"Download on GitHub"}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Iponna Launch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #121110;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="stage"
+      data-composition-id="iponna-launch"
+      data-start="0"
+      data-width="1080"
+      data-height="1920"
+      data-duration="30"
+      data-fps="30"
+    >
+      <div
+        id="hook"
+        class="clip"
+        data-composition-id="hook"
+        data-composition-src="compositions/hook.html"
+        data-start="0"
+        data-duration="3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="reveal"
+        class="clip"
+        data-composition-id="reveal"
+        data-composition-src="compositions/reveal.html"
+        data-start="3"
+        data-duration="3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="version"
+        class="clip"
+        data-composition-id="version"
+        data-composition-src="compositions/version.html"
+        data-start="6"
+        data-duration="2"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="flutter"
+        class="clip"
+        data-composition-id="flutter"
+        data-composition-src="compositions/flutter.html"
+        data-start="8"
+        data-duration="2"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="home"
+        class="clip"
+        data-composition-id="home"
+        data-composition-src="compositions/home.html"
+        data-start="10"
+        data-duration="2"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="expense"
+        class="clip"
+        data-composition-id="expense"
+        data-composition-src="compositions/expense.html"
+        data-start="12"
+        data-duration="2.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="accounts"
+        class="clip"
+        data-composition-id="accounts"
+        data-composition-src="compositions/accounts.html"
+        data-start="14.5"
+        data-duration="2.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="budgets"
+        class="clip"
+        data-composition-id="budgets"
+        data-composition-src="compositions/budgets.html"
+        data-start="17"
+        data-duration="2.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="insights"
+        class="clip"
+        data-composition-id="insights"
+        data-composition-src="compositions/insights.html"
+        data-start="19.5"
+        data-duration="2"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="goals"
+        class="clip"
+        data-composition-id="goals"
+        data-composition-src="compositions/goals.html"
+        data-start="21.5"
+        data-duration="2.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="privacy"
+        class="clip"
+        data-composition-id="privacy"
+        data-composition-src="compositions/privacy.html"
+        data-start="24"
+        data-duration="2.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <div
+        id="outro"
+        class="clip"
+        data-composition-id="outro"
+        data-composition-src="compositions/outro.html"
+        data-start="26.5"
+        data-duration="3.5"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <audio id="voice-01" data-start="0" data-duration="1.488938" data-track-index="1" data-volume="1.3" src="assets/voice-01.mp3"></audio>
+      <audio id="voice-02" data-start="3" data-duration="2.194250" data-track-index="1" data-volume="1.3" src="assets/voice-02.mp3"></audio>
+      <audio id="voice-03" data-start="6" data-duration="1.93" data-track-index="1" data-volume="1.3" src="assets/voice-03.mp3"></audio>
+      <audio id="voice-04" data-start="8" data-duration="1.908821" data-track-index="1" data-volume="1.3" src="assets/voice-04.mp3"></audio>
+      <audio id="voice-05" data-start="10" data-duration="1.488938" data-track-index="1" data-volume="1.3" src="assets/voice-05.mp3"></audio>
+      <audio id="voice-06" data-start="12" data-duration="2.037500" data-track-index="1" data-volume="1.3" src="assets/voice-06.mp3"></audio>
+      <audio id="voice-07" data-start="14.5" data-duration="1.880813" data-track-index="1" data-volume="1.3" src="assets/voice-07.mp3"></audio>
+      <audio id="voice-08" data-start="17" data-duration="2.351000" data-track-index="1" data-volume="1.3" src="assets/voice-08.mp3"></audio>
+      <audio id="voice-09" data-start="19.5" data-duration="2" data-track-index="1" data-volume="1.3" src="assets/voice-09.mp3"></audio>
+      <audio id="voice-10" data-start="21.5" data-duration="1.802438" data-track-index="1" data-volume="1.3" src="assets/voice-10.mp3"></audio>
+      <audio id="voice-11" data-start="24" data-duration="1.959125" data-track-index="1" data-volume="1.3" src="assets/voice-11.mp3"></audio>
+      <audio id="voice-12" data-start="26.5" data-duration="2.272625" data-track-index="1" data-volume="1.3" src="assets/voice-12.mp3"></audio>
+      <audio
+        id="music"
+        data-start="0"
+        data-duration="30"
+        data-track-index="2"
+        data-volume="1"
+        src="assets/music.mp3"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0},{"t":0.4667,"v":0.112},{"t":0.5,"v":0.12},{"t":1,"v":0.12},{"t":2.4,"v":0.12},{"t":3,"v":0.26},{"t":3.4667,"v":0.12},{"t":5.4,"v":0.12},{"t":6,"v":0.16},{"t":6.4667,"v":0.12},{"t":7.4,"v":0.12},{"t":8,"v":0.16},{"t":8.4667,"v":0.12},{"t":9.4,"v":0.12},{"t":10,"v":0.16},{"t":10.4667,"v":0.12},{"t":11.4,"v":0.12},{"t":12,"v":0.16},{"t":12.4667,"v":0.12},{"t":13.9,"v":0.12},{"t":14.5,"v":0.16},{"t":14.9667,"v":0.12},{"t":16.4,"v":0.12},{"t":17,"v":0.16},{"t":17.4667,"v":0.12},{"t":18.9,"v":0.12},{"t":19.5,"v":0.16},{"t":19.9667,"v":0.12},{"t":20.9,"v":0.12},{"t":21.5,"v":0.16},{"t":21.9667,"v":0.12},{"t":23.4,"v":0.12},{"t":24,"v":0.16},{"t":24.4667,"v":0.12},{"t":25.9,"v":0.12},{"t":26.5,"v":0.16},{"t":26.9667,"v":0.12},{"t":28,"v":0.12},{"t":28.0333,"v":0.118},{"t":28.0667,"v":0.116},{"t":28.1,"v":0.114},{"t":28.1333,"v":0.112},{"t":28.1667,"v":0.11},{"t":28.2,"v":0.108},{"t":28.2333,"v":0.106},{"t":28.2667,"v":0.104},{"t":28.3,"v":0.102},{"t":28.3333,"v":0.1},{"t":28.3667,"v":0.098},{"t":28.4,"v":0.096},{"t":28.4333,"v":0.094},{"t":28.4667,"v":0.092},{"t":28.5,"v":0.09},{"t":28.5333,"v":0.088},{"t":28.5667,"v":0.086},{"t":28.6,"v":0.084},{"t":28.6333,"v":0.082},{"t":28.6667,"v":0.08},{"t":28.7,"v":0.078},{"t":28.7333,"v":0.076},{"t":28.7667,"v":0.074},{"t":28.8,"v":0.072},{"t":28.8333,"v":0.07},{"t":28.8667,"v":0.068},{"t":28.9,"v":0.066},{"t":28.9333,"v":0.064},{"t":28.9667,"v":0.062},{"t":29,"v":0.06},{"t":29.0333,"v":0.058},{"t":29.0667,"v":0.056},{"t":29.1,"v":0.054},{"t":29.1333,"v":0.052},{"t":29.1667,"v":0.05},{"t":29.2,"v":0.048},{"t":29.2333,"v":0.046},{"t":29.2667,"v":0.044},{"t":29.3,"v":0.042},{"t":29.3333,"v":0.04},{"t":29.3667,"v":0.038},{"t":29.4,"v":0.036},{"t":29.4333,"v":0.0346},{"t":29.4667,"v":0.0332},{"t":29.5,"v":0.0317},{"t":29.5333,"v":0.0301},{"t":29.5667,"v":0.0284},{"t":29.6,"v":0.0267},{"t":29.6333,"v":0.0249},{"t":29.6667,"v":0.023},{"t":29.7,"v":0.021},{"t":29.7333,"v":0.019},{"t":29.7667,"v":0.0169},{"t":29.8,"v":0.0147},{"t":29.8333,"v":0.0124},{"t":29.8667,"v":0.0101},{"t":29.9,"v":0.0077},{"t":29.9333,"v":0.0052},{"t":29.9667,"v":0.0026},{"t":30,"v":0}]}]}'
+      ></audio>
+
+      <script>
+        window.__timelines = window.__timelines || {};
+        window.__timelines["iponna-launch"] = gsap.timeline({ paused: true });
+      </script>
+    </div>
+  </body>
+</html>

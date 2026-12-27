@@ -10,8 +10,6 @@ Iponna is a Flutter app that helps you track every peso across your wallets, kee
 
 **Download:** grab the latest APK and web build from [Releases](https://github.com/Saintzycode/Iponna/releases).
 
-**Launch video:** [iponna-launch.mp4](https://github.com/Saintzycode/Iponna/releases/download/v1.0.0/iponna-launch.mp4) — built with [HyperFrames](https://hyperframes.heygen.com); the editable project is in [`hyperframes/`](hyperframes/).
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-E3A557.svg)](LICENSE)
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%C2%B7%20iOS%20%C2%B7%20Web-4C453B)

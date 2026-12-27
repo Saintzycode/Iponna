@@ -57,8 +57,7 @@ All commands were run inside `hyperframes/` with HyperFrames CLI 0.10.78.
 
 `hyperframes render --quality looks` →
 1080×1920, 30 fps, 900 frames (30.0 s), H.264 + AAC, ~8.7 MB.
-Published as `iponna-launch.mp4` on the GitHub `v1.0.0` release:
-<https://github.com/Saintzycode/Iponna/releases/download/v1.0.0/iponna-launch.mp4>
+Kept locally (gitignored, not committed or uploaded to GitHub), e.g. `build/out/iponna-launch-hf.mp4`.
 
 ### Frame-by-frame diff vs `remotion/out/iponna-launch.mp4`
 
